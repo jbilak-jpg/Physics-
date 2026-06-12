@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electric Fields & Coulomb's Law</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap');
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  :root {
+    --bg:#07070f; --bg2:#0e0e1a; --bg3:#13131f; --surface:#1a1a2e;
+    --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.14);
+    --text:#e8e8f0; --muted:#8888aa;
+    --green:#00ff88; --green-dim:rgba(0,255,136,0.18);
+    --purple:#bf7fff; --red:#ff4455; --blue:#4488ff;
+    --mono:'Space Mono',monospace; --sans:'Inter',sans-serif;
+  }
+  html { scroll-behavior:smooth; }
+  body { background:var(--bg); color:var(--text); font-family:var(--sans); font-size:16px; line-height:1.7; min-height:100vh; }
+  header { background:var(--bg); border-bottom:1px solid var(--border); padding:0 2rem; position:sticky; top:0; z-index:100; }
+  .header-inner { max-width:1100px; margin:0 auto; display:flex; align-items:center; gap:1rem; height:56px; }
+  .header-logo { font-family:var(--mono); font-size:13px; color:var(--green); letter-spacing:0.08em; text-transform:uppercase; }
+  .header-sep { flex:1; }
+  nav { display:flex; gap:1.5rem; }
+  nav a { font-size:13px; color:var(--muted); text-decoration:none; }
+  nav a:hover { color:var(--text); }
+  .hero { max-width:1100px; margin:0 auto; padding:4rem 2rem 2.5rem; display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:center; }
+  .hero-eyebrow { font-family:var(--mono); font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--green); margin-bottom:1rem; }
+  .hero h1 { font-size:clamp(2rem,4vw,3rem); font-weight:600; line-height:1.15; color:#fff; margin-bottom:1rem; }
+  .hero h1 span { color:var(--purple); }
+  .hero-desc { font-size:15px; color:var(--muted); line-height:1.75; margin-bottom:1.5rem; }
+  .hero-formula { display:inline-block; font-family:var(--mono); font-size:15px; color:var(--green); background:var(--green-dim); border:1px solid rgba(0,255,136,0.2); border-radius:8px; padding:0.6rem 1.1rem; }
+  .hero-visual { height:180px; display:flex; align-items:center; justify-content:center; }
+  .main-wrap { max-width:1100px; margin:0 auto; padding:0 2rem 4rem; }
+  .section-label { font-family:var(--mono); font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); margin-bottom:0.75rem; }
+  .sim-section { margin-bottom:3rem; }
+  .sim-section h2 { font-size:1.3rem; font-weight:500; color:#fff; margin-bottom:0.3rem; }
+  .sim-section > p { font-size:14px; color:var(--muted); margin-bottom:1.25rem; }
+  #sim-outer { display:flex; gap:12px; align-items:flex-start; background:var(--bg2); border:1px solid var(--border2); border-radius:14px; padding:12px; }
+  #sim-sidebar { width:132px; flex-shrink:0; display:flex; flex-direction:column; gap:10px; }
+  .sidebar-label { font-family:var(--mono); font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+  .sidebar-section { background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:8px 10px; }
+  #test-charge-source { width:36px; height:36px; border-radius:50%; background:#fff; border:2px solid rgba(255,255,255,0.5); display:flex; align-items:center; justify-content:center; cursor:grab; margin:6px auto 4px; font-size:13px; font-weight:700; color:#333; user-select:none; box-shadow:0 0 10px rgba(255,255,255,0.25); transition:transform 0.15s; }
+  #test-charge-source:hover { transform:scale(1.1); }
+  .tbtn { display:flex; width:100%; background:transparent; border:1px solid var(--border2); border-radius:6px; color:var(--muted); font-family:var(--sans); font-size:11px; padding:5px 6px; cursor:pointer; align-items:center; gap:6px; margin-bottom:5px; transition:all 0.2s; }
+  .tbtn:last-child { margin-bottom:0; }
+  .tbtn:hover { color:var(--text); }
+  .tbtn .dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; background:var(--muted); transition:background 0.2s; }
+  .tbtn.on-green { color:#fff; } .tbtn.on-green .dot { background:var(--green); box-shadow:0 0 6px var(--green); }
+  .tbtn.mode-active { color:var(--purple); border-color:rgba(191,127,255,0.5); background:rgba(140,60,255,0.08); }
+  .tbtn.mode-active .dot { background:var(--purple); box-shadow:0 0 6px var(--purple); }
+  .dbtn { display:block; width:100%; background:transparent; border:1px solid rgba(255,68,85,0.3); border-radius:6px; color:rgba(255,68,85,0.7); font-family:var(--sans); font-size:11px; padding:5px 6px; cursor:pointer; margin-bottom:5px; text-align:left; transition:all 0.2s; }
+  .dbtn:last-child { margin-bottom:0; }
+  .dbtn:hover { border-color:var(--red); color:var(--red); }
+  #sim-canvas-wrap { flex:1; position:relative; min-width:0; }
+  #esim-canvas { display:block; width:100%; background:#050508; border-radius:10px; touch-action:none; }
+  #esim-canvas.cur-cross { cursor:crosshair; }
+  #esim-canvas.cur-cell { cursor:cell; }
+  #mode-pill { position:absolute; top:8px; left:50%; transform:translateX(-50%); background:rgba(140,60,255,0.88); color:#fff; font-family:var(--mono); font-size:11px; letter-spacing:0.08em; padding:4px 14px; border-radius:20px; pointer-events:none; opacity:0; transition:opacity 0.3s; white-space:nowrap; }
+  #mode-pill.show { opacity:1; }
+  #charge-editor { display:none; position:absolute; background:var(--surface); border:1px solid var(--border2); border-radius:10px; padding:10px 12px; z-index:20; min-width:200px; box-shadow:0 4px 24px rgba(0,0,0,0.6); }
+  #charge-editor.vis { display:block; }
+  .ed-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .ed-title { font-size:12px; font-family:var(--mono); color:var(--muted); }
+  #ed-close { background:none; border:none; color:var(--muted); cursor:pointer; font-size:16px; line-height:1; padding:0; }
+  #ed-close:hover { color:var(--text); }
+  .ed-row { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .ed-row label { font-size:12px; color:var(--muted); min-width:54px; }
+  .ed-row input[type=range] { flex:1; }
+  .ed-row span { font-family:var(--mono); font-size:12px; color:var(--text); min-width:36px; text-align:right; }
+  #ed-del { width:100%; margin-top:4px; background:transparent; border:1px solid rgba(255,68,85,0.3); border-radius:6px; color:rgba(255,68,85,0.8); font-size:12px; padding:4px; cursor:pointer; font-family:var(--sans); }
+  #ed-del:hover { border-color:var(--red); color:var(--red); }
+  #status-bar { margin-top:8px; display:flex; align-items:center; gap:16px; font-size:12px; color:var(--muted); font-family:var(--mono); flex-wrap:wrap; }
+  #status-bar span { color:var(--text); }
+  .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:3rem; }
+  .info-card { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:1.25rem 1.5rem; }
+  .info-card h3 { font-size:15px; font-weight:500; color:#fff; margin-bottom:0.6rem; }
+  .info-card p { font-size:14px; color:var(--muted); line-height:1.7; }
+  .info-card .formula { font-family:var(--mono); font-size:13px; color:var(--green); background:var(--green-dim); border-radius:6px; padding:6px 10px; margin-top:10px; display:inline-block; }
+  .how-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:3rem; }
+  .how-step { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:1rem 1.1rem; }
+  .how-num { font-family:var(--mono); font-size:11px; color:var(--purple); letter-spacing:0.1em; margin-bottom:0.4rem; }
+  .how-step p { font-size:13px; color:var(--muted); }
+  .vocab-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:3rem; }
+  .vocab-item { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:0.8rem 1rem; }
+  .vocab-term { font-family:var(--mono); font-size:12px; color:var(--purple); letter-spacing:0.06em; margin-bottom:3px; }
+  .vocab-def { font-size:13px; color:var(--muted); }
+  .q-list { list-style:none; margin-bottom:3rem; display:flex; flex-direction:column; gap:10px; }
+  .q-list li { background:var(--bg2); border:1px solid var(--border); border-left:2px solid var(--purple); border-radius:0 8px 8px 0; padding:0.75rem 1rem; font-size:14px; color:var(--muted); }
+  .q-list li strong { color:var(--text); }
+  footer { border-top:1px solid var(--border); padding:1.5rem 2rem; text-align:center; font-size:12px; color:var(--muted); font-family:var(--mono); }
+  @media(max-width:700px){
+    .hero{grid-template-columns:1fr;} .hero-visual{display:none;}
+    .info-grid,.vocab-grid{grid-template-columns:1fr;}
+    #sim-outer{flex-direction:column;}
+    #sim-sidebar{width:100%;flex-direction:row;flex-wrap:wrap;gap:8px;}
+    .sidebar-section{flex:1;min-width:100px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-logo">⚡ Mr. Bilak's Physics Lab</div>
+    <div class="header-sep"></div>
+    <nav>
+      <a href="#simulation">Simulation</a>
+      <a href="#concepts">Concepts</a>
+      <a href="#vocabulary">Vocabulary</a>
+      <a href="#questions">Questions</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div>
+    <div class="hero-eyebrow">Interactive Physics Lab</div>
+    <h1>Electric Fields &amp;<br><span>Coulomb's Law</span></h1>
+    <p class="hero-desc">Explore how charged particles create invisible fields that exert forces across empty space — one of nature's four fundamental interactions.</p>
+    <div class="hero-formula">F = k · q<sub>1</sub>q<sub>2</sub> / r²</div>
+  </div>
+  <div class="hero-visual">
+    <svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+      <defs>
+        <radialGradient id="rg1" cx="35%" cy="50%"><stop offset="0%" stop-color="#ff4455" stop-opacity="0.25"/><stop offset="100%" stop-color="#ff4455" stop-opacity="0"/></radialGradient>
+        <radialGradient id="rg2" cx="65%" cy="50%"><stop offset="0%" stop-color="#4488ff" stop-opacity="0.25"/><stop offset="100%" stop-color="#4488ff" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="300" height="180" fill="#050508" rx="10"/>
+      <ellipse cx="105" cy="90" rx="80" ry="70" fill="url(#rg1)"/>
+      <ellipse cx="195" cy="90" rx="80" ry="70" fill="url(#rg2)"/>
+      <g stroke="#00ff88" stroke-width="1" fill="none" opacity="0.6">
+        <path d="M118,90 Q150,60 182,90"/><path d="M118,90 Q150,120 182,90"/>
+        <path d="M113,76 Q150,40 187,76"/><path d="M113,104 Q150,140 187,104"/>
+      </g>
+      <g stroke="#bf7fff" stroke-width="1.2" fill="none" opacity="0.6">
+        <ellipse cx="105" cy="90" rx="26" ry="26"/><ellipse cx="195" cy="90" rx="26" ry="26"/>
+        <ellipse cx="150" cy="90" rx="55" ry="42"/>
+      </g>
+      <circle cx="105" cy="90" r="14" fill="#ff4455" opacity="0.9"/>
+      <text x="105" y="95" text-anchor="middle" fill="white" font-size="14" font-weight="bold">+</text>
+      <circle cx="195" cy="90" r="14" fill="#4488ff" opacity="0.9"/>
+      <text x="195" y="95" text-anchor="middle" fill="white" font-size="14" font-weight="bold">−</text>
+    </svg>
+  </div>
+</div>
+
+<div class="main-wrap">
+  <div class="sim-section" id="simulation">
+    <div class="section-label">Interactive Simulation</div>
+    <h2>Build your own field</h2>
+    <p>Place charges on the canvas, draw equipotential lines, and drop a test charge to measure the field.</p>
+
+    <div id="sim-outer">
+      <div id="sim-sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-label">Test charge</div>
+          <div id="test-charge-source" title="Drag onto canvas">q</div>
+          <div style="font-size:10px;color:var(--muted);text-align:center;line-height:1.4;margin-top:2px;">drag onto<br>canvas</div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">Mode</div>
+          <button class="tbtn on-green" id="btn-mode-charge"><span class="dot"></span>Add charges</button>
+          <button class="tbtn" id="btn-mode-equip"><span class="dot"></span>Draw equipotential</button>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">Display</div>
+          <button class="tbtn on-green" id="btn-field"><span class="dot"></span>Field lines</button>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">Clear</div>
+          <button class="dbtn" id="btn-clear-equip">Clear equipotentials</button>
+          <button class="dbtn" id="btn-rm-test">Remove test q</button>
+          <button class="dbtn" id="btn-clear-all">Clear all</button>
+        </div>
+      </div>
+
+      <div id="sim-canvas-wrap">
+        <canvas id="esim-canvas" class="cur-cross"></canvas>
+        <div id="mode-pill">EQUIPOTENTIAL MODE — click to place</div>
+        <div id="charge-editor">
+          <div class="ed-hdr">
+            <span class="ed-title">CHARGE EDITOR</span>
+            <button id="ed-close">×</button>
+          </div>
+          <div class="ed-row">
+            <label>Magnitude</label>
+            <input type="range" id="ed-slider" min="-3" max="3" step="0.1" value="1">
+            <span id="ed-val">1.0q</span>
+          </div>
+          <button id="ed-del">Remove charge</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="status-bar">
+      <div>Charges: <span id="st-charges">0</span></div>
+      <div>Equipotentials: <span id="st-equips">0</span></div>
+      <div id="st-force" style="display:none">Force on test q: <span id="st-fval">—</span></div>
+      <div id="st-hint" style="font-size:11px;color:var(--muted)">click canvas to add a charge</div>
+    </div>
+  </div>
+
+  <div id="concepts">
+    <div class="section-label">Core Concepts</div>
+    <div class="info-grid">
+      <div class="info-card">
+        <h3>Electric field</h3>
+        <p>A region of space where a charged particle experiences a force. Field lines point in the direction a positive test charge would move. Lines originate on positive charges or from infinity and always terminate on negative charges or at infinity.</p>
+        <div class="formula">E = F / q = k·Q / r²</div>
+      </div>
+      <div class="info-card">
+        <h3>Coulomb's Law</h3>
+        <p>The force between two point charges is proportional to the product of their charges and inversely proportional to the square of the distance — an inverse-square law, just like gravity.</p>
+        <div class="formula">F = k·q₁q₂ / r²</div>
+      </div>
+      <div class="info-card">
+        <h3>Equipotential lines</h3>
+        <p>Lines where the electric potential is constant. No work is needed to move a charge along one. They always intersect field lines at exactly 90°. Purple lines indicate positive potential; pink lines indicate negative potential.</p>
+      </div>
+      <div class="info-card">
+        <h3>Superposition principle</h3>
+        <p>The total field at any point is the vector sum of all individual charge fields. This produces the complex patterns you see with two or more charges present.</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:3rem;">
+    <div class="section-label">How to use this simulation</div>
+    <div class="how-grid">
+      <div class="how-step"><div class="how-num">STEP 01</div><p>In <em>Add charges</em> mode, click the canvas to place a positive charge. Green field lines appear immediately.</p></div>
+      <div class="how-step"><div class="how-num">STEP 02</div><p>Click an existing charge to open the editor. Drag the slider to change magnitude or flip sign — negative charges turn blue.</p></div>
+      <div class="how-step"><div class="how-num">STEP 03</div><p>Switch to <em>Draw equipotential</em> mode, then click anywhere on the canvas to draw the constant-potential line through that point.</p></div>
+      <div class="how-step"><div class="how-num">STEP 04</div><p>Purple lines = positive potential. Pink lines = negative potential. They always cross field lines at 90°.</p></div>
+      <div class="how-step"><div class="how-num">STEP 05</div><p>Drag the white test charge (q) from the sidebar onto the canvas to see the net force vector acting on it.</p></div>
+      <div class="how-step"><div class="how-num">STEP 06</div><p>Move charges to see field lines update live. Equipotentials stay fixed until you clear and redraw them.</p></div>
+    </div>
+  </div>
+
+  <div id="vocabulary" style="margin-bottom:3rem;">
+    <div class="section-label">Key Vocabulary</div>
+    <div class="vocab-grid">
+      <div class="vocab-item"><div class="vocab-term">ELECTRIC CHARGE (q)</div><div class="vocab-def">A fundamental property of matter measured in Coulombs (C). Its sign determines whether it attracts or repels other charges.</div></div>
+      <div class="vocab-item"><div class="vocab-term">COULOMB'S CONSTANT (k)</div><div class="vocab-def">k ≈ 8.99 × 10⁹ N·m²/C² — sets the strength of electrostatic force. Analogous to G in Newton's law of gravitation.</div></div>
+      <div class="vocab-item"><div class="vocab-term">FIELD LINE</div><div class="vocab-def">A visual tool showing field direction. Line density indicates field strength. Lines begin on positive charges or at infinity and end on negative charges or at infinity.</div></div>
+      <div class="vocab-item"><div class="vocab-term">EQUIPOTENTIAL</div><div class="vocab-def">A surface of constant electric potential. Moving a charge along one requires zero work. Shown in purple for positive potential, pink for negative.</div></div>
+      <div class="vocab-item"><div class="vocab-term">TEST CHARGE</div><div class="vocab-def">A hypothetical small positive charge used to probe a field. The force on it reveals the field direction and relative strength at any point.</div></div>
+      <div class="vocab-item"><div class="vocab-term">SUPERPOSITION</div><div class="vocab-def">The total electric field equals the vector sum of all individual charge fields. Allows complex multi-charge systems to be analyzed piece by piece.</div></div>
+    </div>
+  </div>
+
+  <div id="questions">
+    <div class="section-label">Discussion Questions</div>
+    <ul class="q-list">
+      <li><strong>Observe:</strong> Place two equal positive charges. Switch to equipotential mode and click between them. What shape is the line? What does this tell you about the potential energy of a third charge placed there?</li>
+      <li><strong>Compare:</strong> Create a dipole (one + and one −). Draw several equipotentials. How do their shapes change as you move farther from the charges?</li>
+      <li><strong>Predict:</strong> Before placing the test charge, predict which direction the force arrow will point at a given location. Were you right?</li>
+      <li><strong>Connect:</strong> Field lines and equipotentials always cross at 90°. Why must this be true? What would happen to a charge moving along an equipotential?</li>
+      <li><strong>Extend:</strong> Coulomb's Law has the same form as Newton's Law of Gravitation. What are the key similarities and the most important difference?</li>
+    </ul>
+  </div>
+</div>
+
+<footer>Mr. Bilak's Physics Lab · Electric Fields &amp; Coulomb's Law</footer>
+
+<script>
+(function(){
+  const canvas = document.getElementById('esim-canvas');
+  const ctx = canvas.getContext('2d');
+  const editor = document.getElementById('charge-editor');
+  const edSlider = document.getElementById('ed-slider');
+  const edVal = document.getElementById('ed-val');
+  const modePill = document.getElementById('mode-pill');
+
+  let W, H;
+  let charges = [];
+  let equipotentials = []; // each: {segments:[[x0,y0,x1,y1],...], negative:bool}
+  let testCharge = null;
+  let selected = null;
+  let dragging = null;
+  let dragOX = 0, dragOY = 0;
+  let showField = true;
+  let mode = 'charge';
+
+  function resize(){
+    const wrap = document.getElementById('sim-canvas-wrap');
+    W = Math.floor(wrap.clientWidth);
+    H = Math.max(340, Math.floor(W * 0.58));
+    canvas.width = W; canvas.height = H;
+    canvas.style.height = H + 'px';
+    draw();
+  }
+
+  function cR(c){ return Math.max(11, Math.min(26, 11 + Math.abs(c.q||1)*5)); }
+
+  function fieldAt(x, y){
+    let ex=0, ey=0;
+    for(const c of charges){
+      const dx=x-c.x, dy=y-c.y, r2=dx*dx+dy*dy;
+      if(r2<4) continue;
+      const r=Math.sqrt(r2), m=c.q/r2;
+      ex+=m*dx/r; ey+=m*dy/r;
+    }
+    return {ex, ey};
+  }
+
+  function potAt(x, y){
+    let v=0;
+    for(const c of charges){
+      const r=Math.hypot(x-c.x,y-c.y);
+      if(r<2) continue;
+      v += c.q/r;
+    }
+    return v;
+  }
+
+  // ── MARCHING SQUARES EQUIPOTENTIAL ──────────────────────────────────
+  // Samples potential on a grid, then extracts the iso-contour at targetV.
+  function computeEquipotential(px, py){
+    if(charges.length===0) return null;
+    const targetV = potAt(px, py);
+    if(!isFinite(targetV)||Math.abs(targetV)>1e6) return null;
+
+    const res = 5; // grid resolution in pixels — smaller = smoother, slower
+    const cols = Math.floor(W/res)+2;
+    const rows = Math.floor(H/res)+2;
+
+    // Build potential grid
+    const grid = new Float32Array(cols*rows);
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols;c++){
+        grid[r*cols+c] = potAt(c*res, r*res);
+      }
+    }
+
+    // Marching squares: extract line segments where potential == targetV
+    const segments = [];
+
+    // Lookup table: for each of 16 cases, which edges are crossed?
+    // Edges: 0=top, 1=right, 2=bottom, 3=left
+    const edgePairs = [
+      [],          // 0000
+      [[2,3]],     // 0001
+      [[1,2]],     // 0010
+      [[1,3]],     // 0011
+      [[0,1]],     // 0100
+      [[0,1],[2,3]],// 0101 saddle - use both
+      [[0,2]],     // 0110
+      [[0,3]],     // 0111
+      [[0,3]],     // 1000
+      [[0,2]],     // 1001
+      [[0,3],[1,2]],// 1010 saddle
+      [[0,1]],     // 1011
+      [[1,3]],     // 1100
+      [[1,2]],     // 1101
+      [[2,3]],     // 1110
+      [],          // 1111
+    ];
+
+    for(let r=0;r<rows-1;r++){
+      for(let c=0;c<cols-1;c++){
+        const v00 = grid[r*cols+c]       - targetV;
+        const v10 = grid[r*cols+c+1]     - targetV;
+        const v01 = grid[(r+1)*cols+c]   - targetV;
+        const v11 = grid[(r+1)*cols+c+1] - targetV;
+
+        // Cell corner world coordinates
+        const x0=c*res, y0=r*res, x1=(c+1)*res, y1=(r+1)*res;
+
+        // Build case index
+        let idx = 0;
+        if(v00>0) idx|=8;
+        if(v10>0) idx|=4;
+        if(v11>0) idx|=2;
+        if(v01>0) idx|=1;
+
+        if(idx===0||idx===15) continue;
+
+        // Interpolate crossing point on each edge
+        function interp(va, vb, a, b){ // va,vb = signed vals; a,b = [x,y] coords
+          const t = va/(va-vb);
+          return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];
+        }
+
+        const edgePts = {
+          0: interp(v00, v10, [x0,y0], [x1,y0]), // top
+          1: interp(v10, v11, [x1,y0], [x1,y1]), // right
+          2: interp(v01, v11, [x0,y1], [x1,y1]), // bottom
+          3: interp(v00, v01, [x0,y0], [x0,y1]), // left
+        };
+
+        const pairs = edgePairs[idx];
+        for(const [e1,e2] of pairs){
+          const p1=edgePts[e1], p2=edgePts[e2];
+          if(p1&&p2) segments.push([p1[0],p1[1],p2[0],p2[1]]);
+        }
+      }
+    }
+
+    if(segments.length===0) return null;
+    return { segments, negative: targetV < 0 };
+  }
+
+  // ── DRAW EQUIPOTENTIALS ─────────────────────────────────────────────
+  function drawEquipotentials(){
+    if(equipotentials.length===0) return;
+    ctx.save();
+    ctx.lineWidth=1.6;
+    ctx.strokeStyle='#bf7fff';
+    ctx.shadowColor='#bf7fff';
+    ctx.shadowBlur=7;
+    ctx.globalAlpha=0.85;
+    for(const eq of equipotentials){
+      ctx.strokeStyle = eq.negative ? '#ff80bf' : '#bf7fff';
+      ctx.shadowColor = eq.negative ? '#ff80bf' : '#bf7fff';
+      for(const [x0,y0,x1,y1] of eq.segments){
+        ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // ── FIELD LINES ─────────────────────────────────────────────────────
+  // Positive charges: seed lines forward (with field).
+  // Negative charges: seed lines backward (against field) — they travel
+  // outward to the canvas edge, appearing as lines arriving from infinity.
+  // Arrows always point in the physical direction (away from + toward −).
+  function drawFieldLines(){
+    if(!showField||charges.length===0) return;
+    const step=3.5, maxS=1200, nLines=16;
+
+    ctx.save();
+    ctx.lineWidth=1.1;
+    ctx.globalAlpha=0.78;
+    ctx.strokeStyle='#00ff88';
+    ctx.shadowColor='#00ff88';
+    ctx.shadowBlur=6;
+    ctx.fillStyle='#00ff88';
+
+    // Trace and draw one field line.
+    // seedX/Y: start point; forward: true = follow field, false = reverse field.
+    // arrowForward: direction the arrow triangle points (true = along travel, false = opposite).
+    function traceLine(seedX, seedY, forward){
+      let x=seedX, y=seedY;
+      const pts=[[x,y]];
+      for(let s=0;s<maxS;s++){
+        let {ex,ey}=fieldAt(x,y);
+        if(!forward){ ex=-ex; ey=-ey; }
+        const mag=Math.sqrt(ex*ex+ey*ey);
+        if(mag<1e-12) break;
+        x+=ex/mag*step; y+=ey/mag*step;
+        if(x<-12||x>W+12||y<-12||y>H+12) break;
+        pts.push([x,y]);
+        let stop=false;
+        for(const c of charges){
+          if(Math.hypot(x-c.x,y-c.y)<cR(c)+4){ stop=true; break; }
+        }
+        if(stop) break;
+      }
+      if(pts.length<2) return;
+
+      // Draw the path
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0],pts[0][1]);
+      for(let i=1;i<pts.length;i++) ctx.lineTo(pts[i][0],pts[i][1]);
+      ctx.stroke();
+
+      // Draw arrow indicators every ~50 steps along the path.
+      // Arrow always points in the physical field direction:
+      //   forward lines: arrow points along travel direction
+      //   backward lines: arrow points OPPOSITE to travel direction (inward)
+      const interval=50;
+      for(let i=interval; i<pts.length-2; i+=interval){
+        // Travel direction at this point
+        const dx=pts[i+1][0]-pts[i-1][0], dy=pts[i+1][1]-pts[i-1][1];
+        const dm=Math.sqrt(dx*dx+dy*dy);
+        if(dm<0.1) continue;
+        // Physical direction: forward lines travel with field, backward travel against
+        const sign = forward ? 1 : -1;
+        const anx=sign*dx/dm, any=sign*dy/dm;
+        const ax=pts[i][0], ay=pts[i][1];
+        const al=8,aw=4,bx=ax-anx*al,by=ay-any*al,lx=-any*aw,ly=anx*aw;
+        ctx.beginPath(); ctx.moveTo(ax,ay);
+        ctx.lineTo(bx+lx,by+ly); ctx.lineTo(bx-lx,by-ly);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+
+    const pos=charges.filter(c=>c.q>0);
+    const neg=charges.filter(c=>c.q<0);
+
+    // Forward lines from positive charges
+    for(const src of pos){
+      for(let k=0;k<nLines;k++){
+        const a=(2*Math.PI*k)/nLines;
+        traceLine(src.x+(cR(src)+3)*Math.cos(a), src.y+(cR(src)+3)*Math.sin(a), true);
+      }
+    }
+
+    // Backward lines from negative charges (walk against field → exit canvas)
+    for(const src of neg){
+      for(let k=0;k<nLines;k++){
+        const a=(2*Math.PI*k)/nLines;
+        traceLine(src.x+(cR(src)+3)*Math.cos(a), src.y+(cR(src)+3)*Math.sin(a), false);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  // ── TEST CHARGE ─────────────────────────────────────────────────────
+  function drawTestCharge(){
+    if(!testCharge) return;
+    if(charges.length>0){
+      const {ex,ey}=fieldAt(testCharge.x,testCharge.y);
+      const mag=Math.sqrt(ex*ex+ey*ey);
+      if(mag>1e-10){
+        const len=Math.min(80,Math.max(28,28));
+        const nx=ex/mag, ny=ey/mag;
+        const ex2=testCharge.x+nx*len, ey2=testCharge.y+ny*len;
+        ctx.save();
+        ctx.strokeStyle='#ffffffcc'; ctx.lineWidth=2.5;
+        ctx.shadowColor='#fff'; ctx.shadowBlur=8;
+        ctx.beginPath(); ctx.moveTo(testCharge.x,testCharge.y); ctx.lineTo(ex2,ey2); ctx.stroke();
+        const al=10,aw=5,bx=ex2-nx*al,by=ey2-ny*al,lx=-ny*aw,ly=nx*aw;
+        ctx.fillStyle='#ffffffcc';
+        ctx.beginPath(); ctx.moveTo(ex2,ey2); ctx.lineTo(bx+lx,by+ly); ctx.lineTo(bx-lx,by-ly);
+        ctx.closePath(); ctx.fill(); ctx.restore();
+        document.getElementById('st-force').style.display='';
+        document.getElementById('st-fval').textContent=mag.toFixed(3)+' (arb.)';
+      }
+    }
+    ctx.save(); ctx.shadowColor='#fff'; ctx.shadowBlur=16;
+    ctx.beginPath(); ctx.arc(testCharge.x,testCharge.y,13,0,Math.PI*2);
+    ctx.fillStyle='#fff'; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.font="bold 12px 'Space Mono',monospace";
+    ctx.fillStyle='#111'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('q',testCharge.x,testCharge.y); ctx.restore();
+  }
+
+  // ── CHARGES ─────────────────────────────────────────────────────────
+  function drawCharges(){
+    for(const c of charges){
+      const r=cR(c), isP=c.q>=0;
+      const col=isP?'#ff4455':'#4488ff';
+      const glow=isP?'#ff6060':'#60aaff';
+      ctx.save();
+      ctx.shadowColor=c===selected?'#fff':glow;
+      ctx.shadowBlur=c===selected?20:12;
+      ctx.beginPath(); ctx.arc(c.x,c.y,r,0,Math.PI*2);
+      ctx.fillStyle=col; ctx.fill();
+      if(c===selected){ ctx.strokeStyle='rgba(255,255,255,0.7)'; ctx.lineWidth=2; ctx.stroke(); }
+      ctx.restore();
+      ctx.save();
+      ctx.font=`bold ${Math.max(12,r)}px sans-serif`;
+      ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(isP?'+':'−',c.x,c.y); ctx.restore();
+      ctx.save();
+      ctx.font="10px 'Space Mono',monospace";
+      ctx.fillStyle='rgba(180,180,200,0.8)'; ctx.textAlign='center'; ctx.textBaseline='top';
+      ctx.fillText(c.q.toFixed(1)+'q',c.x,c.y+r+3); ctx.restore();
+    }
+  }
+
+  // ── MAIN DRAW ────────────────────────────────────────────────────────
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#050508'; ctx.fillRect(0,0,W,H);
+    drawEquipotentials();
+    if(charges.length>0) drawFieldLines();
+    drawCharges();
+    drawTestCharge();
+    document.getElementById('st-charges').textContent=charges.length;
+    document.getElementById('st-equips').textContent=equipotentials.length;
+    if(!testCharge) document.getElementById('st-force').style.display='none';
+    const hint=document.getElementById('st-hint');
+    if(mode==='equip')
+      hint.textContent=charges.length===0?'add charges first':'click canvas to draw an equipotential';
+    else
+      hint.textContent=charges.length===0?'click canvas to add a charge':
+        selected?'drag to move · click elsewhere to deselect':'click a charge to edit it';
+  }
+
+  // ── HIT TEST ─────────────────────────────────────────────────────────
+  function hitCharge(x,y){
+    for(let i=charges.length-1;i>=0;i--){
+      if(Math.hypot(x-charges[i].x,y-charges[i].y)<cR(charges[i])+7) return charges[i];
+    }
+    if(testCharge&&Math.hypot(x-testCharge.x,y-testCharge.y)<16) return 'test';
+    return null;
+  }
+
+  // ── EDITOR ───────────────────────────────────────────────────────────
+  function positionEditor(c){
+    const rect=canvas.getBoundingClientRect();
+    const sx=W/rect.width, sy=H/rect.height;
+    let ex=c.x/sx+10, ey=c.y/sy-90;
+    if(ey<0) ey=c.y/sy+32;
+    if(ex+218>rect.width) ex=rect.width-221;
+    editor.style.left=ex+'px'; editor.style.top=ey+'px';
+  }
+  function showEditor(c){
+    selected=c;
+    edSlider.value=c.q.toFixed(1);
+    edVal.textContent=c.q.toFixed(1)+'q';
+    positionEditor(c);
+    editor.classList.add('vis');
+  }
+  function hideEditor(){ editor.classList.remove('vis'); selected=null; }
+
+  edSlider.oninput=()=>{
+    if(!selected||selected==='test') return;
+    selected.q=parseFloat(edSlider.value);
+    if(Math.abs(selected.q)<0.05) selected.q=0.05*(selected.q<0?-1:1);
+    edVal.textContent=selected.q.toFixed(1)+'q';
+    draw();
+  };
+  document.getElementById('ed-close').onclick=hideEditor;
+  document.getElementById('ed-del').onclick=()=>{ charges=charges.filter(c=>c!==selected); hideEditor(); draw(); };
+
+  // ── MODE ─────────────────────────────────────────────────────────────
+  function setMode(m){
+    mode=m;
+    canvas.className=m==='equip'?'cur-cell':'cur-cross';
+    modePill.classList.toggle('show',m==='equip');
+    document.getElementById('btn-mode-charge').classList.toggle('on-green',m==='charge');
+    document.getElementById('btn-mode-equip').classList.toggle('mode-active',m==='equip');
+    if(m==='charge') hideEditor();
+    draw();
+  }
+  document.getElementById('btn-mode-charge').onclick=()=>setMode('charge');
+  document.getElementById('btn-mode-equip').onclick=()=>setMode(mode==='equip'?'charge':'equip');
+
+  document.getElementById('btn-field').onclick=function(){
+    showField=!showField;
+    this.classList.toggle('on-green',showField); draw();
+  };
+  document.getElementById('btn-clear-equip').onclick=()=>{ equipotentials=[]; draw(); };
+  document.getElementById('btn-rm-test').onclick=()=>{ testCharge=null; draw(); };
+  document.getElementById('btn-clear-all').onclick=()=>{ charges=[]; equipotentials=[]; testCharge=null; hideEditor(); draw(); };
+
+  // ── POINTER EVENTS ───────────────────────────────────────────────────
+  function getPos(e){
+    const r=canvas.getBoundingClientRect();
+    const src=e.touches?e.touches[0]:e;
+    return {x:(src.clientX-r.left)*(W/r.width), y:(src.clientY-r.top)*(H/r.height)};
+  }
+
+  canvas.addEventListener('mousedown',e=>{
+    const {x,y}=getPos(e);
+
+    if(mode==='equip'){
+      const hit=hitCharge(x,y);
+      if(hit&&hit!=='test'){
+        // Allow dragging charges in equip mode
+        dragging=hit; dragOX=x-hit.x; dragOY=y-hit.y;
+      } else if(!hit){
+        if(charges.length>0){
+          const eq=computeEquipotential(x,y);
+          if(eq){ equipotentials.push(eq); draw(); }
+        }
+      }
+      e.preventDefault(); return;
+    }
+
+    // charge mode
+    const hit=hitCharge(x,y);
+    if(hit==='test'){
+      dragging='test'; dragOX=x-testCharge.x; dragOY=y-testCharge.y;
+    } else if(hit){
+      // Click existing charge: open editor, allow drag
+      dragging=hit; dragOX=x-hit.x; dragOY=y-hit.y;
+      showEditor(hit);
+    } else {
+      // Click empty space: place new charge, NO editor
+      hideEditor();
+      const nc={x,y,q:1.0};
+      charges.push(nc);
+      dragging=nc; dragOX=0; dragOY=0;
+      // Do NOT open editor here
+    }
+    draw(); e.preventDefault();
+  });
+
+  canvas.addEventListener('mousemove',e=>{
+    if(!dragging) return;
+    const {x,y}=getPos(e);
+    const cx=v=>Math.max(14,Math.min(W-14,v));
+    const cy=v=>Math.max(14,Math.min(H-14,v));
+    if(dragging==='test'){
+      testCharge.x=cx(x-dragOX); testCharge.y=cy(y-dragOY);
+    } else {
+      dragging.x=cx(x-dragOX); dragging.y=cy(y-dragOY);
+      if(selected===dragging) positionEditor(dragging);
+    }
+    draw(); e.preventDefault();
+  });
+
+  canvas.addEventListener('mouseup',()=>{ dragging=null; });
+  canvas.addEventListener('mouseleave',()=>{ dragging=null; });
+
+  // Click on empty canvas in charge mode: deselect
+  canvas.addEventListener('click',e=>{
+    if(mode!=='charge') return;
+    const {x,y}=getPos(e);
+    const hit=hitCharge(x,y);
+    if(!hit) hideEditor();
+  });
+
+  canvas.addEventListener('touchstart',e=>{
+    const {x,y}=getPos(e);
+    if(mode==='equip'){
+      const hit=hitCharge(x,y);
+      if(hit&&hit!=='test'){ dragging=hit; dragOX=x-hit.x; dragOY=y-hit.y; }
+      else if(!hit&&charges.length>0){ const eq=computeEquipotential(x,y); if(eq){equipotentials.push(eq);draw();} }
+      e.preventDefault(); return;
+    }
+    const hit=hitCharge(x,y);
+    if(hit==='test'){ dragging='test'; dragOX=x-testCharge.x; dragOY=y-testCharge.y; }
+    else if(hit){ dragging=hit; dragOX=x-hit.x; dragOY=y-hit.y; showEditor(hit); }
+    else { hideEditor(); const nc={x,y,q:1.0}; charges.push(nc); dragging=nc; dragOX=0; dragOY=0; }
+    draw(); e.preventDefault();
+  },{passive:false});
+
+  canvas.addEventListener('touchmove',e=>{
+    if(!dragging) return;
+    const {x,y}=getPos(e);
+    const cx=v=>Math.max(14,Math.min(W-14,v)), cy=v=>Math.max(14,Math.min(H-14,v));
+    if(dragging==='test'){ testCharge.x=cx(x-dragOX); testCharge.y=cy(y-dragOY); }
+    else { dragging.x=cx(x-dragOX); dragging.y=cy(y-dragOY); if(selected===dragging) positionEditor(dragging); }
+    draw(); e.preventDefault();
+  },{passive:false});
+
+  canvas.addEventListener('touchend',()=>{ dragging=null; });
+
+  // Drag test charge from sidebar
+  document.getElementById('test-charge-source').addEventListener('mousedown',e=>{
+    const mv=ev=>{
+      const r=canvas.getBoundingClientRect();
+      if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){
+        const tx=(ev.clientX-r.left)*(W/r.width), ty=(ev.clientY-r.top)*(H/r.height);
+        if(!testCharge) testCharge={x:tx,y:ty};
+        else { testCharge.x=Math.max(14,Math.min(W-14,tx)); testCharge.y=Math.max(14,Math.min(H-14,ty)); }
+        dragging='test'; dragOX=0; dragOY=0; draw();
+      }
+    };
+    const up=()=>{ dragging=null; document.removeEventListener('mousemove',mv); document.removeEventListener('mouseup',up); };
+    document.addEventListener('mousemove',mv);
+    document.addEventListener('mouseup',up);
+    e.preventDefault();
+  });
+
+  window.addEventListener('resize',resize);
+  resize();
+})();
+</script>
+</body>
+</html>
